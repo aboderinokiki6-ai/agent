@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Login | DomainsAI{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <h1>Login</h1>
+  <p class="subtitle">Access your domain provisioning dashboard.</p>
+  <form id="login-form" class="stack">
+    <label>Email
+      <input type="email" name="email" required>
+    </label>
+    <label>Password
+      <input type="password" name="password" required minlength="10">
+    </label>
+    <button type="submit">Login</button>
+  </form>
+  <p class="subtitle">No account? <a href="/register">Create one</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("login-form");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const payload = {
+        email: formData.get("email"),
+        password: formData.get("password"),
+      };
+      const result = await window.DomainsAI.apiFetch("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (!result.ok) {
+        window.DomainsAI.showMessage(result.error || "Login failed", true);
+        return;
+      }
+      window.location.href = "/dashboard";
+    });
+  });
+</script>
+{% endblock %}

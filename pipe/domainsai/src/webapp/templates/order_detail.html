@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order_id }} | DomainsAI{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Order Detail</h1>
+  <p class="mono" id="order-id">{{ order_id }}</p>
+
+  <div class="status-grid">
+    <div>
+      <h3>Status</h3>
+      <p id="order-status" class="status">-</p>
+    </div>
+    <div>
+      <h3>Selected Domain</h3>
+      <p id="selected-domain">-</p>
+    </div>
+    <div>
+      <h3>Required BNB</h3>
+      <p id="required-bnb">-</p>
+    </div>
+    <div>
+      <h3>Transaction Hash</h3>
+      <p id="tx-hash" class="mono">-</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Payment</h2>
+  <p>Send BNB to <span id="payment-address" class="mono">-</span> then submit tx hash.</p>
+  <form id="payment-form" class="stack">
+    <label>Transaction Hash
+      <input type="text" name="tx_hash" placeholder="0x..." required>
+    </label>
+    <button type="submit">Verify Payment</button>
+  </form>
+  <div class="button-row">
+    <button id="start-order-btn">Start Workflow</button>
+    <button id="recheck-dns-btn">Recheck DNS</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Report</h2>
+  <pre id="report-json" class="report-box">{}</pre>
+</section>
+
+<section class="panel">
+  <h2>Errors</h2>
+  <pre id="error-json" class="report-box">null</pre>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const orderId = "{{ order_id }}";
+  let pollTimer = null;
+
+  async function loadOrder() {
+    const result = await window.DomainsAI.apiFetch(`/api/orders/${orderId}`);
+    if (!result.ok) {
+      window.DomainsAI.showMessage(result.error || "Failed to load order", true);
+      return;
+    }
+
+    const order = result.data;
+
+    document.getElementById("order-status").textContent = order.status;
+    document.getElementById("order-status").className = `status ${order.status}`;
+    document.getElementById("selected-domain").textContent = order.selected_domain || "-";
+    document.getElementById("required-bnb").textContent = order.required_bnb || "-";
+    document.getElementById("tx-hash").textContent = order.tx_hash || "-";
+    document.getElementById("payment-address").textContent = order.payment_instructions?.to || "-";
+    document.getElementById("report-json").textContent = JSON.stringify(order.report || {}, null, 2);
+    document.getElementById("error-json").textContent = JSON.stringify(order.errors, null, 2);
+  }
+
+  async function verifyPayment(event) {
+    event.preventDefault();
+    const form = document.getElementById("payment-form");
+    const formData = new FormData(form);
+    const tx_hash = String(formData.get("tx_hash") || "").trim();
+
+    const result = await window.DomainsAI.apiFetch("/api/payments/verify", {
+      method: "POST",
+      body: JSON.stringify({ order_id: orderId, tx_hash }),
+    });
+
+    if (!result.ok) {
+      window.DomainsAI.showMessage(result.error || "Payment verification failed", true);
+      return;
+    }
+
+    window.DomainsAI.showMessage("Payment verified. Processing has been queued.");
+    await loadOrder();
+  }
+
+  async function startWorkflow() {
+    const result = await window.DomainsAI.apiFetch(`/api/orders/${orderId}/start`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    if (!result.ok) {
+      window.DomainsAI.showMessage(result.error || "Failed to start workflow", true);
+      return;
+    }
+    window.DomainsAI.showMessage("Workflow queued.");
+    await loadOrder();
+  }
+
+  async function recheckDns() {
+    const result = await window.DomainsAI.apiFetch(`/api/orders/${orderId}/recheck-dns`, {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+    if (!result.ok) {
+      window.DomainsAI.showMessage(result.error || "DNS recheck not queued", true);
+      return;
+    }
+    window.DomainsAI.showMessage("DNS recheck queued.");
+    await loadOrder();
+  }
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    document.getElementById("payment-form").addEventListener("submit", verifyPayment);
+    document.getElementById("start-order-btn").addEventListener("click", startWorkflow);
+    document.getElementById("recheck-dns-btn").addEventListener("click", recheckDns);
+
+    await loadOrder();
+    pollTimer = setInterval(loadOrder, 8000);
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}New Order | DomainsAI{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Create Order</h1>
+  <p class="subtitle">Submit your domain and mailbox requirements.</p>
+  <form id="order-form" class="stack two-col">
+    <label>Brand Name
+      <input type="text" name="brand_name" required placeholder="TechStartup">
+    </label>
+    <label>Preferred TLDs (comma separated)
+      <input type="text" name="tlds" required value=".com,.io">
+    </label>
+    <label>Mailboxes (comma separated)
+      <input type="text" name="mailboxes" required value="info,support">
+    </label>
+    <label>Budget USD
+      <input type="number" name="budget_usd" required min="1" step="0.01" value="50">
+    </label>
+    <label>Currency
+      <input type="text" name="currency" value="usd" required>
+    </label>
+    <label>Period
+      <input type="text" name="period" value="1y" required>
+    </label>
+    <label>Coupons (comma separated)
+      <input type="text" name="coupons" placeholder="SPRING25">
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" name="use_default_whois" checked>
+      Use default WHOIS contact
+    </label>
+    <button type="submit" class="full">Create Order</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("order-form");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+
+      const payload = {
+        brand_name: String(formData.get("brand_name") || "").trim(),
+        tlds: String(formData.get("tlds") || "").split(",").map(v => v.trim()).filter(Boolean),
+        mailboxes: String(formData.get("mailboxes") || "").split(",").map(v => v.trim()).filter(Boolean),
+        budget_usd: Number(formData.get("budget_usd")),
+        currency: String(formData.get("currency") || "usd").trim().toLowerCase(),
+        period: String(formData.get("period") || "1y").trim().toLowerCase(),
+        coupons: String(formData.get("coupons") || "").split(",").map(v => v.trim()).filter(Boolean),
+        use_default_whois: formData.get("use_default_whois") === "on",
+        whois_contact_ids: null,
+      };
+
+      const result = await window.DomainsAI.apiFetch("/api/orders", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      if (!result.ok) {
+        window.DomainsAI.showMessage(result.error || "Failed to create order", true);
+        return;
+      }
+
+      window.location.href = `/orders/${result.data.order_id}`;
+    });
+  });
+</script>
+{% endblock %}

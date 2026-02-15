@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | DomainsAI{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h1>Recent Orders</h1>
+    <a class="button" href="/orders/new">New Order</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Status</th>
+          <th>Domain</th>
+          <th>Required BNB</th>
+          <th>Updated</th>
+        </tr>
+      </thead>
+      <tbody id="orders-table-body"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  async function loadOrders() {
+    const result = await window.DomainsAI.apiFetch("/api/orders?limit=20");
+    if (!result.ok) {
+      window.DomainsAI.showMessage(result.error || "Failed to load orders", true);
+      return;
+    }
+
+    const body = document.getElementById("orders-table-body");
+    body.innerHTML = "";
+
+    const orders = result.data.orders || [];
+    if (!orders.length) {
+      body.innerHTML = '<tr><td colspan="5">No orders yet.</td></tr>';
+      return;
+    }
+
+    orders.forEach((order) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><a href="/orders/${order.id}">${order.id.slice(0, 8)}...</a></td>
+        <td><span class="status ${order.status}">${order.status}</span></td>
+        <td>${order.selected_domain || "-"}</td>
+        <td>${order.required_bnb || "-"}</td>
+        <td>${new Date(order.updated_at).toLocaleString()}</td>
+      `;
+      body.appendChild(row);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", loadOrders);
+</script>
+{% endblock %}

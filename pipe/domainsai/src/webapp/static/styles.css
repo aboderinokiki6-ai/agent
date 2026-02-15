@@ -1,0 +1,291 @@
+:root {
+  --bg: #f2eee6;
+  --ink: #132029;
+  --muted: #5d6a72;
+  --card: #fffaf2;
+  --line: #cfd7db;
+  --accent: #0f9d8a;
+  --accent-strong: #0b796b;
+  --danger: #ba2f3b;
+  --shadow: 0 10px 30px rgba(10, 23, 32, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+  background: radial-gradient(circle at 15% 10%, #e3f2ef 0%, transparent 40%),
+              radial-gradient(circle at 85% 90%, #f8dcc0 0%, transparent 45%),
+              var(--bg);
+  min-height: 100vh;
+}
+
+.bg-shape {
+  position: fixed;
+  z-index: -1;
+  filter: blur(60px);
+  opacity: 0.35;
+}
+
+.bg-shape-one {
+  width: 280px;
+  height: 280px;
+  background: #28c8a8;
+  top: -80px;
+  left: -40px;
+}
+
+.bg-shape-two {
+  width: 340px;
+  height: 340px;
+  background: #f3b171;
+  bottom: -140px;
+  right: -90px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(19, 32, 41, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.topbar nav {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.brand {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--accent-strong);
+  cursor: pointer;
+  font: inherit;
+}
+
+.container {
+  width: min(1100px, 94vw);
+  margin: 22px auto 60px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  margin-bottom: 16px;
+  animation: fadeInUp 0.36s ease;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-panel {
+  max-width: 500px;
+  margin: 40px auto 0;
+}
+
+.subtitle {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.two-col .full {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+input,
+button,
+textarea {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  background: #fff;
+}
+
+button,
+.button {
+  display: inline-block;
+  border-radius: 10px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover,
+.button:hover {
+  background: var(--accent-strong);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-row input {
+  width: auto;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.status {
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.status.pending_payment,
+.status.queued,
+.status.awaiting_dns_propagation {
+  color: #9a6300;
+}
+
+.status.processing,
+.status.paid,
+.status.completed {
+  color: #1a7f4f;
+}
+
+.status.failed,
+.status.requires_manual_action {
+  color: var(--danger);
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", monospace;
+  overflow-wrap: anywhere;
+}
+
+.report-box {
+  margin: 0;
+  background: #141d24;
+  color: #d4edf5;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.82rem;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.message {
+  border-radius: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  font-weight: 500;
+}
+
+.message.success {
+  background: #dff7ef;
+  color: #195f47;
+  border: 1px solid #b7e9d6;
+}
+
+.message.error {
+  background: #fde2e5;
+  color: #7f1720;
+  border: 1px solid #f6bfc6;
+}
+
+.hidden {
+  display: none;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .status-grid,
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}
